@@ -1,12 +1,22 @@
 # Agent Relay | 多智能体协作 EA
 
-[下载 v0.1.0-ea.2](https://github.com/raymonefox/agent-relay/releases/download/v0.1.0-ea.2/agent-relay-ea2.zip) · Early Access 早期测试版 · 中文 · 无遥测
+[下载 v0.1.0-ea.3](https://github.com/raymonefox/agent-relay/releases/download/v0.1.0-ea.3/agent-relay-ea3.zip) · Early Access 早期测试版 · 中文 · 无遥测
 
 让 Agent 按任务选择自己做、委托一人或主导并行协作。等待时用 Watchdog 找到值得核实的分支；结束时用 Delivery Guard 对照派单清单查缺件。例如两个分支都显示结束，但只有一个交回可用成果，就只报告部分交付。
 
+## 变更记录
+
+- **EA3 · v0.1.0-ea.3**：初始化只问主、副模型。按平台余量和真实试跑结果判断并发能力；沿用现有授权。旧版预检输入需按新示例重建。
+- **EA2 · v0.1.0-ea.2**：新增角色选择、宿主能力预检与单人降级，支持同模型的多个独立实例。
+- **EA1 · v0.1.0-ea.1**：首次提供跨平台协作 Skill、Watchdog 与 Delivery Guard 离线快照检查器。
+
 ## 首次使用
 
-EA2 新增角色配置。安装本身不会弹窗；首次调用时由 Agent 引导。EA1 用户先备份自定义内容，再替换技能目录或指令，重开会话。回退可恢复旧版。没有任何模型时，先在宿主启用一个可正常对话的模型，不要把密钥发到聊天里。
+EA3 只确认主副模型。直接复制给你的 Agent：
+
+> 请从 https://github.com/raymonefox/agent-relay 获取最新 EA，检查安全与兼容性，按平台原生方式安装、启用并验证。列出可用模型，推荐组合，一次只问主模型和副模型（可多选）。自行查询平台限制并小规模试跑并发，沿用已有计费、权限和配置，不扩大授权。验证真实派单、递归、回传、Watchdog 和 Delivery Guard，简报版本、生效范围、限制与回退方法。未验不报成功。
+
+首次调用由 Agent 引导，不弹安装窗口。旧版用户先备份自定义内容，再替换技能目录或指令，重开会话。回退恢复旧版。EA2 的预检输入不兼容，请按新示例重建，不要提交实际配置。
 
 1. 下载并解压，阅读 [Skill](agent-relay/SKILL.md)。先用空白测试项目，不覆盖现有规则。无需 DSH、账号密钥或额外模型服务。模型调用仍按你自己的平台计费。
 2. **支持目录型 Skill**：按平台说明将整个 `agent-relay` 子目录放入项目技能目录，确保下一层直接是 `SKILL.md`，重新加载后显式调用 Agent Relay。**仅支持指令**：把该文件从 `# Agent Relay` 开始的正文粘到项目指令或本次会话。要撤回，移除本次新增目录或指令，重开会话。
@@ -19,7 +29,7 @@ EA2 新增角色配置。安装本身不会弹窗；首次调用时由 Agent 引
 
 运行 `python agent-relay/scripts/preflight.py profile.example.json`。示例未确认，预期 solo。仅根据输入给出建议，不会探测平台、保存配置或授权；退出 0 表示完成判断，不代表允许派单。不要把示例当作真实配置。
 
-`primary` 为 current（当前）或 verified（指定且已切换），否则先配置主模型。`worker` 为 off、same（同模型独立实例）或 other（另选模型）。`requested` 和 `capacity` 为用户与宿主允许的并发执行者数，取小值；不明填 0。以下各项须有依据才填 true：confirmed 用户确认、route 路由可核、dispatch 能真实派单、receipt 能匹配收件、scope 资料权限合规、cost 费用及上限合规、probe 虚构任务通过。任一缺失则不派业务任务。serial 表示一次一支，parallel 表示可并行，不要求每次派单。
+以下是宿主观察值，不是用户问卷。`primary` 为 current 或 verified；`worker` 为 off、same 或 other。多副模型逐路线判断，共用平台余量，不累加上限。`capacity` 为平台可用并发数，未知省略，0 禁止；`observed` 为试跑验证的同时执行支数，未知不派，平台上限未知最多两支。confirmed 角色已选、route 路由可核、dispatch 真实派单、receipt 匹配收件、allowed 平台既有授权允许、probe 试跑通过，须有证据才填 true。只有 serial 或 parallel 可在上限内委派。
 
 ## 可选：运行一次双检查
 

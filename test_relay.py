@@ -8,24 +8,39 @@ from preflight import assess
 
 
 class Setup(unittest.TestCase):
-    profile = dict(primary='current', worker='same', requested=3, capacity=2,
-                   confirmed=True, route=True, dispatch=True, receipt=True,
-                   scope=True, cost=True, probe=True)
+    profile = dict(primary='current', worker='same', allowed=True, capacity=2,
+                   observed=2, confirmed=True, route=True, dispatch=True,
+                   receipt=True, probe=True)
 
     def test_roles(self):
         self.assertEqual(assess({})['mode'], 'configure_primary')
         self.assertEqual(assess(dict(self.profile, worker='off'))['mode'], 'solo')
         self.assertEqual(assess(self.profile), dict(mode='parallel', limit=2))
-        self.assertEqual(assess(dict(self.profile, worker='other', requested=1))['mode'], 'serial')
+        self.assertEqual(assess(dict(self.profile, worker='other', observed=1))['mode'], 'serial')
 
     def test_unknown(self):
-        for key in self.profile:
+        for key in ('allowed', 'confirmed', 'route', 'dispatch', 'receipt', 'probe'):
             with self.subTest(key=key):
                 self.assertEqual(assess({k: v for k, v in self.profile.items() if k != key})['limit'], 0)
-        for key in ('cost', 'dispatch', 'receipt', 'route', 'probe'):
+        self.assertEqual(assess({k: v for k, v in self.profile.items() if k != 'capacity'})['limit'], 2)
+        self.assertEqual(assess({k: v for k, v in self.profile.items() if k != 'observed'})['mode'], 'solo')
+        for key in ('dispatch', 'receipt', 'route', 'probe'):
             self.assertEqual(assess(dict(self.profile, worker='other', **{key: False}))['limit'], 0)
         self.assertRaises(ValueError, assess, dict(self.profile, confirmed='false'))
         self.assertRaises(ValueError, assess, dict(self.profile, capacity=True))
+        self.assertRaises(ValueError, assess, dict(self.profile, requested=2))
+        self.assertRaises(ValueError, assess, dict(self.profile, cost=True))
+        self.assertRaises(ValueError, assess, dict(self.profile, scope=True))
+
+    def test_limits(self):
+        base = {k: v for k, v in self.profile.items() if k not in ('observed', 'capacity')}
+        self.assertEqual(assess(base), dict(mode='solo', limit=0))
+        self.assertEqual(assess(dict(self.profile, capacity=1)), dict(mode='serial', limit=1))
+        self.assertEqual(assess(dict(self.profile, capacity=0)), dict(mode='forbidden', limit=0))
+        self.assertEqual(assess(dict(self.profile, observed=3)), dict(mode='parallel', limit=2))
+        self.assertEqual(assess(dict(self.profile, observed=3, capacity=3)), dict(mode='parallel', limit=3))
+        self.assertEqual(assess(dict(self.profile, observed=1)), dict(mode='serial', limit=1))
+        self.assertEqual(assess(dict(self.profile, observed=0)), dict(mode='forbidden', limit=0))
 
 
 def one(**row):
