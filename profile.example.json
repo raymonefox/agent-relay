@@ -1,0 +1,13 @@
+{
+  "primary": "current",
+  "worker": "same",
+  "requested": 2,
+  "capacity": 1,
+  "confirmed": false,
+  "route": false,
+  "dispatch": false,
+  "receipt": false,
+  "scope": false,
+  "cost": false,
+  "probe": false
+}

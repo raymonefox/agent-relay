@@ -4,6 +4,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'agent-relay/scripts'))
 from check import check, unique
+from preflight import assess
+
+
+class Setup(unittest.TestCase):
+    profile = dict(primary='current', worker='same', requested=3, capacity=2,
+                   confirmed=True, route=True, dispatch=True, receipt=True,
+                   scope=True, cost=True, probe=True)
+
+    def test_roles(self):
+        self.assertEqual(assess({})['mode'], 'configure_primary')
+        self.assertEqual(assess(dict(self.profile, worker='off'))['mode'], 'solo')
+        self.assertEqual(assess(self.profile), dict(mode='parallel', limit=2))
+        self.assertEqual(assess(dict(self.profile, worker='other', requested=1))['mode'], 'serial')
+
+    def test_unknown(self):
+        for key in self.profile:
+            with self.subTest(key=key):
+                self.assertEqual(assess({k: v for k, v in self.profile.items() if k != key})['limit'], 0)
+        for key in ('cost', 'dispatch', 'receipt', 'route', 'probe'):
+            self.assertEqual(assess(dict(self.profile, worker='other', **{key: False}))['limit'], 0)
+        self.assertRaises(ValueError, assess, dict(self.profile, confirmed='false'))
+        self.assertRaises(ValueError, assess, dict(self.profile, capacity=True))
 
 
 def one(**row):
