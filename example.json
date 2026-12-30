@@ -1,0 +1,7 @@
+{
+  "expected": ["a1", "b2", "c1"],
+  "tasks": {
+    "a1": {"ended": true, "matched": true, "received": true, "complete": true, "checked": true},
+    "b2": {"ended": true, "matched": false, "received": false, "timeouts": 2}
+  }
+}
